@@ -128,8 +128,10 @@ final class ClamAvScanner implements VirusScanner
             ];
         }
 
-        $output = trim($process->getOutput());
-        preg_match('/ClamAV[\s\d./A-Za-z]+/', $output, $matches);
+        // Delimitador #: con / el «/» de «1.0.0/12345» o de la clase [\s\d./…] cierra el patrón
+        // y PHP lanza «Unknown modifier '-'» (falla isAvailable() y las subidas con 500).
+        $output = trim($process->getOutput().' '.$process->getErrorOutput());
+        preg_match('#ClamAV [\d.]+(?:/\d+)?#', $output, $matches);
 
         return [
             'available' => true,
